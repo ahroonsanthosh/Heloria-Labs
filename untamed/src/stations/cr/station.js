@@ -2687,7 +2687,7 @@ const MENU=[
     href:cafeMail('Booking a coffee chat','Hi Ahroon, Michael and Abraham,\n\nI would like a coffee chat about:\n\nA few times that suit me:\n'),
     text:'Pull up a stool with Ahroon, Michael and Abraham. Tell us what you are working on and we will find a time.'},
   {name:'Kríos Cortado',what:'Book a Kríos demo',art:'krios',go:'See Kríos',head:'A Kríos demo',href:'https://krios.ie',
-    text:'Voice practice for sales teams: rehearse the call out loud and a buyer answers back. Book a demo on krios.ie.'},
+    text:'Practise your sales calls out loud with a buyer who pushes back. Book a demo on krios.ie.'},
   {name:'New Hire Americano',what:'Join the team',art:'rocket',go:'Write to us',head:'Join the team',
     href:cafeMail('Joining Heloria Labs','Hi Ahroon, Michael and Abraham,\n\nI would like to join Heloria Labs. A little about me:\n\nWhat I would love to build:\n'),
     text:'Three builders with more hard problems than hands. Tell us who you are and what you want to build.'}];
@@ -11888,8 +11888,8 @@ const FAR={ok:false,err:null,grp:null,mat:null,fogR:{value:new T.Vector2(4,28)},
    water, as land does, not in the air */
 const farCoast=z=>25.9+.8*Math.sin(z*.41+.6)+.45*Math.sin(z*1.13+2.1)+.22*Math.sin(z*2.7)+14*sstep(3.5,10,z)+14*sstep(-16.5,-22,z);
 /* how high the land is, as the town's heights are (from the planet's radius; the sea is at WATER) */
-function farH(x,z){ const e=x-farCoast(z), top=.7;   // (flat, up its bank from the shore: it is Indiana, and all he has built stands flush on it)
-  if(e<-1.4) return WATER-.8; const h=WATER+(e<0?lerp(-.6,top*.35,sstep(-1.4,0,e)):lerp(top*.35,top,sstep(0,.9,e)));
+function farH(x,z){ const e=x-farCoast(z), top=.45;   // (flat, low over the water, a beach and a grassy bank up from it: it is Indiana, and all he has built stands flush on it)
+  if(e<-1.4) return WATER-.8; const h=WATER+(e<0?lerp(-.6,.05,sstep(-1.4,0,e)):lerp(.05,top,sstep(0,1,e)));
   /* past Camden to the south and past the test stand to the north it slopes down into the sea, in sight of the cliff (before
      it would go over the curve and look cut off against the sky); and its far shore, out of sight, before the land's last edge */
   return lerp(h,WATER-.8,Math.min(1,sstep(-16.1,-18.6,z)+sstep(2.6,5.6,z)+sstep(36,38.2,x))); }
@@ -11904,7 +11904,8 @@ async function farLand(step){ const X0=24, X1=38.5, Z0=-21, Z1=9, ST=.4, nx=Math
   const F=FAR.F, CM=FAR.CM, col=new T.Color();
   for(let j=0;j<nz;j++){ if(j%6===5) await step(); for(let i=0;i<nx;i++){ const x=X0+i*ST, z=Z0+j*ST, h=farH(x,z), k=j*nx+i; hs[k]=h; at(x,z,nlV).multiplyScalar(R+h); Pp.set([nlV.x,nlV.y,nlV.z],k*3);
     const e=x-farCoast(z); let c;
-    if(e<.25||h<WATER+.12) c=h<WATER+.02?'#b9ab84':'#d2c49a';   // the shore: sand, wet under the water's edge (round its ends and its far side too)
+    if(e<.38||h<WATER+.12) c=h<WATER+.02?'#b9ab84':'#d2c49a';   // the shore: sand, wet under the water's edge (round its ends and its far side too)
+    else if(e<1.05) c=e<.6?'#a4a26e':'#7f9a55';   // the bank up from the beach: marram, then grass (not ploughed field)
     else if(Math.hypot(x-F[0]+1.7,z-F[1])<2.9) c='#b9b09e';   // the farmyard's gravel, out in front of the bins
     else if(Math.hypot(x-CM[0],z-CM[1])<2.6) c='#a8a39a';   // the town's streets and lots
     else if(Math.hypot(x-FAR.TS[0],z-FAR.TS[1])<1) c='#a7a49e';   // the test stand's pad

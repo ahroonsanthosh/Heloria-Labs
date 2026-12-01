@@ -21,7 +21,7 @@
       "id": "aetos", "land": "ae", "name": "Aetos",
       "kind": "Counter-drone software",
       "walk": "Drones are cheap now, and they don't come one at a time. Aetos keeps track of everything in the air and works out which ones are ours, so the operator can focus on the few that aren't.",
-      "card": "It reads a sky full of drones and marks the one that matters.",
+      "card": "Keeps track of every drone in the air and works out which ones are ours.",
       "by": "Led by Ahroon Santhosh",
       "href": "https://github.com/ahroonsanthosh/Aetos", "linkText": "github.com/ahroonsanthosh/Aetos",
       "colour": "#F2EEE6", "colour2": "#7A8591"
@@ -30,7 +30,7 @@
       "id": "pharos", "land": "ph", "name": "Pharos",
       "kind": "Drone navigation without GPS",
       "walk": "GPS is easy to jam. When it's gone, Pharos has the drone look down and match what it sees to a map to work out where it is. If it isn't sure, it says so instead of guessing.",
-      "card": "No GPS, so the drone finds itself by matching what it sees to the map.",
+      "card": "GPS jammed? The drone looks down and matches what it sees to a map.",
       "by": "Led by Ahroon Santhosh",
       "href": "https://github.com/ahroonsanthosh/pharos", "linkText": "github.com/ahroonsanthosh/pharos",
       "colour": "#FFD5B3", "colour2": "#C9773F"
@@ -39,7 +39,7 @@
       "id": "ogive", "land": "og", "name": "Ogive",
       "kind": "AI tools for OpenRocket",
       "walk": "Tell it how high you want the rocket to go. Ogive tweaks the design in OpenRocket and reruns the sim, again and again, until the flight gets there.",
-      "card": "Name the height, and it reworks the rocket until it gets there.",
+      "card": "Tell it how high to go. It tweaks the rocket until the sim gets there.",
       "by": "Led by Michael Sweeney Heffernan",
       "href": "https://github.com/michaelsheffernan/ogive", "linkText": "github.com/michaelsheffernan/ogive",
       "colour": "#FFB475", "colour2": "#D9661F"
@@ -48,7 +48,7 @@
       "id": "krios", "land": "kr", "name": "Kríos",
       "kind": "Sales call practice, out loud",
       "walk": "Rehearse your sales calls out loud with a buyer who pushes back. Better to get caught out by a price objection here than on a real call.",
-      "card": "Rehearse the call out loud, and a buyer answers back.",
+      "card": "Practise your sales calls out loud with a buyer who pushes back.",
       "by": "Built by Michael Sweeney Heffernan. Our group project.",
       "href": "https://krios.ie", "linkText": "krios.ie",
       "colour": "#A5C3FF", "colour2": "#5B7CC9"
