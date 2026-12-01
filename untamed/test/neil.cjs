@@ -25,11 +25,11 @@ module.exports = async ({ page, shot, wait, H, vp, log, mobile }) => {
   const frames = (n = 3) => page.evaluate(n => new Promise(r => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
   const tap = async xy => { if (mobile) await page.touchscreen.tap(xy[0], xy[1]); else await page.mouse.click(xy[0], xy[1]); };
   await H(h => h.ST.cr._dbg.skipCut()); await N(n => n.run(30));
-  await N((n, d) => { d.sky.set({ time: '11:30', weather: 'clear' }); n.run(10); });
+  await N((n, d) => { d.sky.set({ time: '11:30', weather: 'clear' }); n.run(10); d.neil.settle(); });
 
   /* ---------- him and his tractor ---------- */
   const s0 = await N((n, d) => d.neil.state);
-  rec(s0.ok && !s0.err && s0.obs >= 3, 'Neil is built once you have landed, with his tractor', JSON.stringify({ ok: s0.ok, err: s0.err, at: [s0.x, s0.z], tr: s0.tr, obs: s0.obs }));
+  rec(s0.ok && !s0.err && s0.obs >= 3, 'Neil is built with the town, behind the loader, with his tractor', JSON.stringify({ ok: s0.ok, err: s0.err, at: [s0.x, s0.z], tr: s0.tr, obs: s0.obs }));
   const where = await N((n, d) => { const G = d.grow, e = G.list.find(q => q.status === 'next'), NL = d.neil.NL, P = G.plot(e.id), gx = Math.round((NL.x - d.NAV.O) / d.NAV.S), gz = Math.round((NL.z - d.NAV.O) / d.NAV.S),
       tx = Math.round((NL.trAt[0] - d.NAV.O) / d.NAV.S), tz = Math.round((NL.trAt[1] - d.NAV.O) / d.NAV.S);
     return { site: +G.rectD(e, NL.x, NL.z).toFixed(2), road: +G.roadDist(NL.x, NL.z).toFixed(2), trSite: +G.rectD(e, NL.trAt[0], NL.trAt[1]).toFixed(2), trRoad: +G.roadDist(NL.trAt[0], NL.trAt[1]).toFixed(2),
@@ -80,6 +80,20 @@ module.exports = async ({ page, shot, wait, H, vp, log, mobile }) => {
       out[nm] = +m.toFixed(3); P.tgt = null; }
     return out; });
   rec(round.Neil > .15 && round.tractor > .15, 'walking straight at him or his tractor, you come up against them and do not go in', JSON.stringify(round));
+
+  /* ---------- by night he has gone home (his tractor stays); never in front of you; back in the morning ---------- */
+  const nlState = () => N((n, d) => { const NL = d.neil.NL, lb = NL.lb; return { here: NL.here, shown: NL.g.visible, solid: d.OBS.includes(NL.ob), tractor: NL.obs.filter(o => o !== NL.ob).every(o => d.OBS.includes(o)), tag: lb.classList.contains('on') }; });
+  const nlFace = async away => { await N((n, d, h, away) => { const NL = d.neil.NL; d.closeTalk(); n.put(NL.x + 4.2, NL.z + 1.2, away ? NL.x + 14 : NL.x, away ? NL.z + 4 : NL.z); }, away); await frames(40); };
+  await nlFace(false); await N((n, d) => { d.sky.set({ time: '22:30', weather: 'clear' }); }); await frames(40);
+  const nightSeen = await nlState();
+  await nlFace(true); const nightAway = await nlState();
+  await nlFace(false); const nightBack = await N((n, d) => { const NL = d.neil.NL; return { here: NL.here, picked: !!d.neil.pick({ clientX: innerWidth / 2, clientY: innerHeight / 2 }) }; });
+  rec(nightSeen.here && nightSeen.shown, 'night falls while you are looking at him: he does not vanish in front of you', JSON.stringify(nightSeen));
+  rec(!nightAway.here && !nightAway.shown && !nightAway.solid && nightAway.tractor && !nightBack.here, 'looked away from, he has gone home for the night; his tractor stays parked, solid', JSON.stringify({ nightAway, nightBack }));
+  await nlFace(true); await N((n, d) => { d.sky.set({ time: '10:00', weather: 'clear' }); }); await frames(40);
+  const morning = await nlState();
+  rec(morning.here && morning.shown && morning.solid, 'and in the morning (looked away from, then back) he is there again', JSON.stringify(morning));
+  await N((n, d) => { d.sky.set({ time: '11:30', weather: 'clear' }); d.neil.settle(); });
 
   /* ---------- his place over the sea ---------- */
   const fs = await N((n, d) => { const F = d.neil.FAR; n.put(4, -8, 8, -8); n.run(5); const town = F.grp.visible; n.put(13.5, -6.2, 30, -6.4); n.run(5); return { ok: F.ok, err: F.err, town, west: F.grp.visible, lights: d.neil.state.far.lights }; });

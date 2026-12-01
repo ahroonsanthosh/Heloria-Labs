@@ -11796,7 +11796,16 @@ async function nlBuild(step){ const e=TOWN_GROWS.find(q=>q.status==='next'), P=e
      there in front of you), but the moment it is off the screen or out of sight; made behind the loader, at once */
   if(S.ready&&!LATE.now){ NL.pend=true; grp.visible=false; const gone=new Set(NL.obs); for(let i=OBS.length-1;i>=0;i--) if(gone.has(OBS[i])) OBS.splice(i,1); }
   else nlPut();
+  NL.plot=P; NL.here=true; if(!nlOut()) nlHere(false);   // (made in the night: gone home till morning)
   if(P.up) P.onDown=nlDown; else nlDown(P); }
+/* he is out by day, and gone home (to where he is staying) by night; his tractor stays parked at the site */
+function nlOut(){ return !FIN.on&&SKY.night<.3&&SKY.h>=7.5&&SKY.h<20.5; }
+/* he comes or goes: only while his spot is off the screen or out of sight, and never in the middle of a talk (see neilStep) */
+function nlHere(on){ NL.here=on; NL.g.visible=on;
+  if(on){ if(!OBS.includes(NL.ob)) OBS.push(NL.ob); nlMark(NL.ob); return; }
+  const i=OBS.indexOf(NL.ob); if(i>=0) OBS.splice(i,1); NL.goal=false; NL.d=99; NL.lb.classList.remove('on','can','ask');
+  if(NL.hov){ NL.hov=false; const ce=$('#cur'); if(ce&&!hov&&!DM.hov&&!REG.hov) ce.classList.remove('big'); }
+  if(NL.plot&&NL.plot.M){ const [a,b]=NL_AT; pfRegrid(NL.plot.M,a-1,a+1,b-1,b+1); baked=false; } }
 /* he and his tractor, there in the street: solid, and on the walking grid */
 function nlPut(){ NL.pend=false; for(const o of NL.obs){ if(!OBS.includes(o)) OBS.push(o); nlMark(o); } }
 /* whether his spot is on the screen now, and in sight (not behind a house): him, head and feet, and his tractor's ends */
@@ -11812,7 +11821,7 @@ function nlDown(P){ NL.gone=true; NL.goal=false; NL.d=99; if(TALK.p===NLP) close
   const gone=new Set(NL.obs); for(let i=OBS.length-1;i>=0;i--) if(gone.has(OBS[i])) OBS.splice(i,1);
   const e=P.e; pfRegrid(P.M,-e.w/2-1,e.w/2+1,-e.d/2-1,e.d/2+2.2); baked=false; }
 /* what you tapped: him under the pointer, or close enough to him on the screen */
-function pickNeil(e){ if(!NL.g||NL.gone||!NL.grp.visible||!inSight(NL.x,NL.z)) return null; ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1)); ray.setFromCamera(ndc,stCam); ray.layers.set(0); hits.length=0;
+function pickNeil(e){ if(!NL.g||NL.gone||!NL.here||!NL.grp.visible||!inSight(NL.x,NL.z)) return null; ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1)); ray.setFromCamera(ndc,stCam); ray.layers.set(0); hits.length=0;
   ray.intersectObjects(NL.pick,true,hits); if(hits.length) return {direct:true,dist:hits[0].distance};
   const h0=R+standH(NL.x,NL.z), f=nlV.copy(NL.u).multiplyScalar(h0).project(stCam); if(f.z>1) return null;
   const fx=(f.x*.5+.5)*innerWidth, fy=(-f.y*.5+.5)*innerHeight, hd=nlV.copy(NL.u).multiplyScalar(h0+1.6).project(stCam), hx=(hd.x*.5+.5)*innerWidth, hy=(-hd.y*.5+.5)*innerHeight;
@@ -11828,12 +11837,14 @@ function neilTap(e,p){ if(!NL.ok||FIN.on||CUT.on||CAFE.on||TALK.p||GLN.t>=0||PHS
   else if(p||b||r) return false;
   neilAsk(); return true; }
 /* asking him: beside him he turns and talks; from further off you walk over first */
-function neilAsk(){ if(!NL.ok||NL.gone||FIN.on||CUT.on||CAFE.on||TALK.p||GLN.t>=0||PHS.on) return; const P=player; began();
+function neilAsk(){ if(!NL.ok||NL.gone||!NL.here||FIN.on||CUT.on||CAFE.on||TALK.p||GLN.t>=0||PHS.on) return; const P=player; began();
   if(NL.d<3.2){ NL.goal=false; NLP.lines=NL.met?NLP.L1:NLP.L0; NL.talkN++; openTalk(NLP,0); return; }
   TALK.goal=null; DM.goal=false; REG.goal=null; const path=navPath(P.x,P.z,NL.x,NL.z,2.2); if(path){ P.path=path; P.tgt=null; } else { P.path=null; P.tgt=at(NL.x,NL.z).multiplyScalar(R); }
   NL.goal=true; P.stuck=0; A.tick(); NL.lb.classList.add('ask'); }
 function neilStep(dt,t){ if(!NL.ok||NL.gone) return;
-  if(NL.pend){ if(nlSeen()) return; NL.grp.visible=true; nlPut(); } const P=player, d=Math.hypot(P.x-NL.x,P.z-NL.z), talking=TALK.p===NLP; NL.d=d;
+  if(NL.pend){ if(nlSeen()) return; NL.grp.visible=true; nlPut(); }
+  { const out=nlOut(); if(out!==NL.here&&TALK.p!==NLP&&!nlSeen()) nlHere(out); }
+  if(!NL.here){ NL.grp.visible=Math.hypot(player.x-NL.x,player.z-NL.z)<26&&!FIN.on; return; }   // (his tractor still drawn, near enough) const P=player, d=Math.hypot(P.x-NL.x,P.z-NL.z), talking=TALK.p===NLP; NL.d=d;
   /* walking over: talk on arrival; set off somewhere else (or asked by someone else) and it is forgotten */
   if(NL.goal){ if(TALK.goal||TALK.p||DM.goal||REG.goal||CAFE.st!=='out'||FIN.on||CUT.on) NL.goal=false;
     else if(d<2.6||(!P.path&&!P.tgt&&d<3.4)){ NL.goal=false; P.path=null; P.tgt=null; neilAsk(); } else if(!P.path&&!P.tgt) NL.goal=false; }
@@ -11868,7 +11879,7 @@ function neilStep(dt,t){ if(!NL.ok||NL.gone) return;
    Flat farmland up a low bank from the sea (it is Indiana), near enough from the bench to make out his machines, his bins and his machines in the yard, the hub going up in Camden
    with a crane over it, and his test stand, where an engine is fired now and then. Seen, not walked: nothing over there is
    solid, on the walking grid or in the town's lists. Drawn smaller than the town's own things are, which reads as further ---------- */
-const FAR={ok:false,err:null,grp:null,mat:null,fogR:{value:new T.Vector2(4,28)},fogA:{value:.8},lights:null,lk:0,
+const FAR={ok:false,err:null,grp:null,mat:null,fogR:{value:new T.Vector2(4,28)},fogA:{value:.8},fogC:{value:new T.Color()},lights:null,lk:0,
   F:[30.5,-6.9], CM:[29.4,-13.2], TS:[28.4,-1.0], S:.7,
   fire:{on:false,t:0,next:40,n:0,snd:-1,heard:[],flame:null,jet:null,glow:null,cloud:null,P:[],exit:new T.Vector3(),out:new T.Vector3(),up:new T.Vector3(),bell:new T.Vector3()}};
 /* the coast, out along x: land from about 26 m out (just past the islet below the cliff), in bays and points; past his test
@@ -11993,9 +12004,12 @@ async function farStand(step){ const [x,z]=FAR.TS, M=frameAt(x,z,yawTo(x,z,CLF.x
   put(M,'cyl','#f0efea',1.7,.32,-1.3,.26,1.3,.26,0,0,Math.PI/2); [-.45,.45].forEach(o=>box(M,'#8f8b84',1.7+o,0,-1.3,.08,.12,.4)); }
 /* the haze over the water: as the town's (the weather's own, so sea fog takes it all), but from nearer and a little thicker,
    so it reads as across the water (not so thick that his place is lost in it) */
-function farHaze(){ const r=LU.uFogR.value; FAR.fogR.value.set(r.x*.25,r.y*.55); FAR.fogA.value=Math.min(.96,LU.uFogA.value+.1); }
+function farHaze(){ const r=LU.uFogR.value; FAR.fogR.value.set(r.x*.25,r.y*.55); FAR.fogA.value=Math.min(.96,LU.uFogA.value+.1);
+  /* its colour the town's haze by day; by night darker than the night sky over it, so his land is a dark shape under the sky,
+     the lights on it, and not lost in the sky's own colour with his buildings left hanging in it */
+  FAR.fogC.value.copy(LU.uFog.value).multiplyScalar(1-.55*sstep(.15,.85,SKY.night)); }
 async function farBuild(step){
-  FAR.mat=toonMat('#ffffff',{vc:true,side:T.DoubleSide,fresh:true}); FAR.mat.uniforms.uFogR=FAR.fogR; FAR.mat.uniforms.uFogA=FAR.fogA; farHaze();
+  FAR.mat=toonMat('#ffffff',{vc:true,side:T.DoubleSide,fresh:true}); FAR.mat.uniforms.uFogR=FAR.fogR; FAR.mat.uniforms.uFogA=FAR.fogA; FAR.mat.uniforms.uFog=FAR.fogC; farHaze();
   const grp=new T.Group(); grp.name='far'; sc.add(grp); FAR.grp=grp;
   grp.add(await farLand(step)); await step();
   /* (the far kit, kept current across the steps: something else made in between could take another kit for a moment) */
@@ -12071,13 +12085,16 @@ function farStep(dt,t){ if(!FAR.ok) return; const P=player, F=FAR.fire;
     const day=1-SKY.night; U.uC.value.setRGB(lerp(.24,.95,day),lerp(.26,.93,day),lerp(.32,.9,day)); } }
 { const b=st.build, up=st.update;
   st.build=async function(){ await b.apply(this,arguments);
-    late('neil',async step=>{ try{ await nlBuild(step); }catch(err){ NL.err=String(err&&err.stack||err); console.warn('neil',err); kitTo(); } },.9);   // (first after the school's children: he is out in the street, the rooms are not)
+    /* he and his tractor are made with the town, behind the loader, so they are there when you land: made after it, he
+       appeared in the street in front of you a while after the landing (the far shore, out of sight from the town, is
+       made after it) */
+    try{ await nlBuild(()=>st.pace?st.pace():nextFrame()); }catch(err){ NL.err=String(err&&err.stack||err); console.warn('neil',err); kitTo(); }
     late('his place over the sea',async step=>{ try{ await farBuild(step); }catch(err){ FAR.err=String(err&&err.stack||err); console.warn('his place over the sea',err); kitTo(); } },-.7); };
   st.update=function(dt,t){ const r=up.apply(this,arguments); if(st.built){
       if(NL.ok&&!NL.err){ try{ neilStep(Math.min(dt,.05),t); }catch(err){ NL.err=String(err&&err.stack||err); console.error('neil',err); } }
       if(FAR.ok&&!FAR.err){ try{ farStep(Math.min(dt,.05),t); }catch(err){ FAR.err=String(err&&err.stack||err); console.error('his place over the sea',err); } } }
     return r; }; }
-st._dbg.neil={NL,NLP,FAR,ask:neilAsk,pick:pickNeil,tap:neilTap,fire:farFire,farH,farCoast,
+st._dbg.neil={NL,NLP,FAR,ask:neilAsk,pick:pickNeil,tap:neilTap,fire:farFire,farH,farCoast,out:nlOut,settle:()=>{ if(NL.ok&&!NL.gone) nlHere(nlOut()); return NL.here; },
   get state(){ return {ok:NL.ok,err:NL.err,x:+NL.x.toFixed(2),z:+NL.z.toFixed(2),d:+NL.d.toFixed(2),vis:!!(NL.grp&&NL.grp.visible),tag:!!(NL.lb&&NL.lb.classList.contains('on')),can:!!(NL.lb&&NL.lb.classList.contains('can')),
     goal:NL.goal,met:NL.met,talk:TALK.p===NLP,phone:NL.ph>0,tr:NL.trAt?NL.trAt.map(v=>+v.toFixed(2)):null,obs:NL.obs.length,
     far:{ok:FAR.ok,err:FAR.err,vis:!!(FAR.grp&&FAR.grp.visible),lights:FARL.length,lk:+FAR.lk.toFixed(2),fire:{on:FAR.fire.on,t:+FAR.fire.t.toFixed(2),n:FAR.fire.n,next:+FAR.fire.next.toFixed(1),heard:FAR.fire.heard.slice(-3)},
