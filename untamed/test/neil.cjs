@@ -83,7 +83,7 @@ module.exports = async ({ page, shot, wait, H, vp, log, mobile }) => {
 
   /* ---------- by night he has gone home (his tractor stays); never in front of you; back in the morning ---------- */
   const nlState = () => N((n, d) => { const NL = d.neil.NL, lb = NL.lb; return { here: NL.here, shown: NL.g.visible, solid: d.OBS.includes(NL.ob), tractor: NL.obs.filter(o => o !== NL.ob).every(o => d.OBS.includes(o)), tag: lb.classList.contains('on') }; });
-  const nlFace = async away => { await N((n, d, h, away) => { const NL = d.neil.NL; d.closeTalk(); n.put(NL.x + 4.2, NL.z + 1.2, away ? NL.x + 14 : NL.x, away ? NL.z + 4 : NL.z); }, away); await frames(40); };
+  const nlFace = async away => { await N((n, d, h, away) => { const NL = d.neil.NL; d.closeTalk(); n.put(NL.x + 5.5, NL.z + 1.5, away ? NL.x + 14 : NL.x, away ? NL.z + 4 : NL.z); }, away); await frames(40); };
   await nlFace(false); await N((n, d) => { d.sky.set({ time: '22:30', weather: 'clear' }); }); await frames(40);
   const nightSeen = await nlState();
   await nlFace(true); const nightAway = await nlState();
