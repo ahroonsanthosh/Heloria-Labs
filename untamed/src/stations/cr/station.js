@@ -11844,7 +11844,8 @@ function neilAsk(){ if(!NL.ok||NL.gone||!NL.here||FIN.on||CUT.on||CAFE.on||TALK.
 function neilStep(dt,t){ if(!NL.ok||NL.gone) return;
   if(NL.pend){ if(nlSeen()) return; NL.grp.visible=true; nlPut(); }
   { const out=nlOut(); if(out!==NL.here&&TALK.p!==NLP&&!nlSeen()) nlHere(out); }
-  if(!NL.here){ NL.grp.visible=Math.hypot(player.x-NL.x,player.z-NL.z)<26&&!FIN.on; return; }   // (his tractor still drawn, near enough) const P=player, d=Math.hypot(P.x-NL.x,P.z-NL.z), talking=TALK.p===NLP; NL.d=d;
+  if(!NL.here){ NL.grp.visible=Math.hypot(player.x-NL.x,player.z-NL.z)<26&&!FIN.on; return; }   // (his tractor still drawn, near enough)
+  const P=player, d=Math.hypot(P.x-NL.x,P.z-NL.z), talking=TALK.p===NLP; NL.d=d;
   /* walking over: talk on arrival; set off somewhere else (or asked by someone else) and it is forgotten */
   if(NL.goal){ if(TALK.goal||TALK.p||DM.goal||REG.goal||CAFE.st!=='out'||FIN.on||CUT.on) NL.goal=false;
     else if(d<2.6||(!P.path&&!P.tgt&&d<3.4)){ NL.goal=false; P.path=null; P.tgt=null; neilAsk(); } else if(!P.path&&!P.tgt) NL.goal=false; }
